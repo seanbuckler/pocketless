@@ -80,7 +80,8 @@ class SettingsStore(context: Context) : RelaySettings {
     }
 
     private companion object {
-        const val KEYSTORE_ALIAS = "pocketless_api_key_wrap_v1"
+        // A Keystore entry *name*, not a secret (the key material never leaves secure hardware).
+        const val KEYSTORE_ALIAS = "pocketless_api_key_wrap_v1" // gitleaks:allow
         val AAD = "pocketless:anthropic_api_key:v1".encodeToByteArray()
         val ENCRYPTED_KEY = stringPreferencesKey("anthropic_api_key_enc")
         val KEY_HINT = stringPreferencesKey("anthropic_api_key_hint")
