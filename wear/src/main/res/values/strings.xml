@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pocketless</string>
+    <string name="tile_label">Ask Claude</string>
+    <string name="tile_description">One tap to ask Claude by voice</string>
+    <string name="complication_label">Ask Claude</string>
+    <string name="voice_prompt">Ask Claude</string>
+</resources>

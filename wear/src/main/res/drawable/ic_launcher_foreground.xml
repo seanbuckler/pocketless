@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pocketless mark: a pocket with a spark escaping it. Original artwork, Apache-2.0. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FF8A5B"
+        android:pathData="M34,48 H74 V64 C74,74 65,80 54,80 C43,80 34,74 34,64 Z" />
+    <path
+        android:strokeColor="#FFE9DC"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M39,55 H69" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,24 C55.2,31 57,32.8 64,34 C57,35.2 55.2,37 54,44 C52.8,37 51,35.2 44,34 C51,32.8 52.8,31 54,24 Z" />
+</vector>

@@ -1,0 +1,6 @@
+# Security-sensitive areas always get a maintainer review.
+*                                   @seanbuckler
+/phone/src/main/java/app/pocketless/phone/crypto/   @seanbuckler
+/phone/src/main/java/app/pocketless/phone/relay/    @seanbuckler
+/**/AndroidManifest.xml              @seanbuckler
+/.github/                           @seanbuckler

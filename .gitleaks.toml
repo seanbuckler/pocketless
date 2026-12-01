@@ -1,0 +1,10 @@
+# Use gitleaks' default rules, plus a narrow allowlist for the obviously fake
+# API-key fixtures in unit tests. Real keys never belong anywhere in this repo.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake Anthropic keys used as unit-test fixtures"
+regexes = [
+  '''sk-ant-api03-(test-key|fake|example-not-a-real-key|AbCdEf_123)[A-Za-z0-9_-]*''',
+]

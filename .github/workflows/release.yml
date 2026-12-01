@@ -1,0 +1,80 @@
+name: Release
+
+# Push a tag like v0.1.0 to build signed APKs and publish a GitHub Release.
+# Required repository secrets (Settings → Secrets and variables → Actions):
+#   POCKETLESS_KEYSTORE_BASE64   base64 of your release .jks keystore
+#   POCKETLESS_KEYSTORE_PASSWORD
+#   POCKETLESS_KEY_ALIAS
+#   POCKETLESS_KEY_PASSWORD
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: release
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # sign build provenance
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-disabled: true # never restore caches into a release build
+
+      - name: Check tag matches versionName
+        run: |
+          version=$(grep '^pocketless.versionName=' gradle.properties | cut -d= -f2)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match versionName $version in gradle.properties"
+            exit 1
+          fi
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.POCKETLESS_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then echo "::error::Signing secrets are not configured"; exit 1; fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+
+      - name: Test and build signed APKs
+        env:
+          POCKETLESS_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          POCKETLESS_KEYSTORE_PASSWORD: ${{ secrets.POCKETLESS_KEYSTORE_PASSWORD }}
+          POCKETLESS_KEY_ALIAS: ${{ secrets.POCKETLESS_KEY_ALIAS }}
+          POCKETLESS_KEY_PASSWORD: ${{ secrets.POCKETLESS_KEY_PASSWORD }}
+        run: ./gradlew test lint assembleRelease
+
+      - name: Collect artifacts
+        run: |
+          mkdir dist
+          cp phone/build/outputs/apk/release/phone-release.apk "dist/pocketless-phone-${GITHUB_REF_NAME}.apk"
+          cp wear/build/outputs/apk/release/wear-release.apk "dist/pocketless-wear-${GITHUB_REF_NAME}.apk"
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Remove keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "Pocketless $GITHUB_REF_NAME" --generate-notes --verify-tag

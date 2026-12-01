@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Preview shown in the tile picker: the Ask button on a dark round face. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#FF000000" />
+            <size android:width="192dp" android:height="192dp" />
+        </shape>
+    </item>
+    <item android:gravity="center" android:width="96dp" android:height="96dp">
+        <shape android:shape="oval">
+            <solid android:color="#FFFF8A5B" />
+        </shape>
+    </item>
+    <item android:gravity="center" android:drawable="@drawable/ic_spark" android:width="40dp" android:height="40dp" />
+</layer-list>

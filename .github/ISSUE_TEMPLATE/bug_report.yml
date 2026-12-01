@@ -1,0 +1,37 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste your API key** into an issue. For security problems, use
+        [private reporting](https://github.com/seanbuckler/pocketless/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Pocketless version
+      placeholder: v0.1.0
+    validations:
+      required: true
+  - type: input
+    id: watch
+    attributes:
+      label: Watch model and Wear OS version
+      placeholder: Galaxy Watch Ultra 2, Wear OS 6
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version
+      placeholder: Galaxy S26 Ultra, Android 16
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message shown (if any)
