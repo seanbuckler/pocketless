@@ -55,7 +55,11 @@ jobs:
 
       - name: Build (CodeQL must observe a full, uncached compile)
         if: matrix.language == 'java-kotlin'
-        run: ./gradlew assembleDebug --offline --no-build-cache --no-configuration-cache --rerun-tasks
+        run: |
+          # Stop daemons started by the warm-up so every compiler runs under CodeQL's tracer.
+          ./gradlew --stop
+          ./gradlew assembleDebug --offline --no-daemon --no-build-cache --no-configuration-cache --rerun-tasks \
+            -Pkotlin.compiler.execution.strategy=in-process
 
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
