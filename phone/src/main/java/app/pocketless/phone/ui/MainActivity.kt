@@ -54,6 +54,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.pocketless.phone.data.ClaudeModel
+import app.pocketless.phone.data.KeyStatus
 
 class MainActivity : ComponentActivity() {
 
@@ -69,7 +70,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PocketlessTheme(content: @Composable () -> Unit) {
+internal fun PocketlessTheme(content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val context = LocalContext.current
     val colors = when {
@@ -81,7 +82,6 @@ private fun PocketlessTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, content = content)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsScreen(vm: SettingsViewModel) {
     val keyStatus by vm.keyStatus.collectAsStateWithLifecycle()
@@ -89,7 +89,33 @@ private fun SettingsScreen(vm: SettingsViewModel) {
     val keyError by vm.keyError.collectAsStateWithLifecycle()
     val test by vm.test.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    SettingsContent(
+        keyStatus = keyStatus,
+        model = model,
+        keyError = keyError,
+        test = test,
+        onSaveKey = vm::saveKey,
+        onRemoveKey = { vm.removeKey() },
+        onSelectModel = { vm.selectModel(it) },
+        onRunTest = { vm.runTest() },
+        onOpenUrl = { context.openUrl(it) },
+    )
+}
 
+/** Stateless settings UI, so every state can be rendered in screenshot tests. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun SettingsContent(
+    keyStatus: KeyStatus,
+    model: ClaudeModel,
+    keyError: String?,
+    test: TestState,
+    onSaveKey: (String, () -> Unit) -> Unit,
+    onRemoveKey: () -> Unit,
+    onSelectModel: (ClaudeModel) -> Unit,
+    onRunTest: () -> Unit,
+    onOpenUrl: (String) -> Unit,
+) {
     Scaffold(topBar = { TopAppBar(title = { Text("Pocketless") }) }) { padding ->
         Column(
             modifier = Modifier
@@ -106,7 +132,7 @@ private fun SettingsScreen(vm: SettingsViewModel) {
                     Text("Saved key ${keyStatus.hint.orEmpty()}, encrypted on this phone.")
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { vm.removeKey() }) { Text("Remove key") }
+                        OutlinedButton(onClick = onRemoveKey) { Text("Remove key") }
                     }
                 } else {
                     val input = rememberTextFieldState()
@@ -127,10 +153,10 @@ private fun SettingsScreen(vm: SettingsViewModel) {
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Button(onClick = { vm.saveKey(input.text.toString()) { input.clearText() } }) {
+                        Button(onClick = { onSaveKey(input.text.toString()) { input.clearText() } }) {
                             Text("Save key")
                         }
-                        TextButton(onClick = { context.openUrl(CONSOLE_KEYS_URL) }) { Text("Get a key") }
+                        TextButton(onClick = { onOpenUrl(CONSOLE_KEYS_URL) }) { Text("Get a key") }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -148,7 +174,7 @@ private fun SettingsScreen(vm: SettingsViewModel) {
                             .fillMaxWidth()
                             .selectable(
                                 selected = option == model,
-                                onClick = { vm.selectModel(option) },
+                                onClick = { onSelectModel(option) },
                                 role = Role.RadioButton,
                             )
                             .padding(vertical = 6.dp),
@@ -166,7 +192,7 @@ private fun SettingsScreen(vm: SettingsViewModel) {
 
             Section("Test connection") {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Button(onClick = { vm.runTest() }, enabled = keyStatus.saved && test != TestState.Running) {
+                    Button(onClick = onRunTest, enabled = keyStatus.saved && test != TestState.Running) {
                         Text("Send test message")
                     }
                     if (test == TestState.Running) {
@@ -198,7 +224,7 @@ private fun SettingsScreen(vm: SettingsViewModel) {
                     "Anthropic. Claude is a trademark of Anthropic, PBC.",
                 style = MaterialTheme.typography.bodySmall,
             )
-            TextButton(onClick = { context.openUrl(SOURCE_URL) }) { Text("Source code & privacy policy") }
+            TextButton(onClick = { onOpenUrl(SOURCE_URL) }) { Text("Source code & privacy policy") }
         }
     }
 }

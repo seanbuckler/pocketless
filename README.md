@@ -22,6 +22,18 @@ Raise your wrist, press once, talk. Pocketless sends your question to Claude thr
 phone and shows the answer on your watch, with a little buzz when it's ready. Ask a follow-up
 the same way.
 
+<p align="center">
+  <img src="docs/screenshots/wear_1_idle.png" width="180" alt="Watch: ready to ask" />
+  <img src="docs/screenshots/wear_2_thinking.png" width="180" alt="Watch: asking Claude" />
+  <img src="docs/screenshots/wear_3_answered.png" width="180" alt="Watch: answer shown" />
+  <img src="docs/screenshots/wear_4_error.png" width="180" alt="Watch: friendly error" />
+</p>
+<p align="center">
+  <img src="docs/screenshots/phone_1_first_run.png" width="200" alt="Phone: add your API key" />
+  <img src="docs/screenshots/phone_3_ready.png" width="200" alt="Phone: ready, test passed" />
+</p>
+<p align="center"><sub>Rendered by the automated screenshot tests (Robolectric + Roborazzi).</sub></p>
+
 **Ways to launch it on the watch**
 
 - 🟠 **Tile:** swipe to the Pocketless tile and tap **Ask**
@@ -84,7 +96,8 @@ To verify a download, run `gh attestation verify <apk> --repo seanbuckler/pocket
 You need JDK 17+ and the Android SDK (`ANDROID_HOME` set).
 
 ```bash
-./gradlew test lint          # unit tests + Android lint
+./gradlew test lint          # unit, screen (Robolectric) and end-to-end relay tests + Android lint
+./gradlew test -Proborazzi.test.record=true   # also write screenshots to */screenshots/
 ./gradlew assembleDebug      # phone/build/outputs/apk/debug, wear/build/outputs/apk/debug
 ```
 

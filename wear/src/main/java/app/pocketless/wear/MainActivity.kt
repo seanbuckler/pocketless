@@ -118,7 +118,7 @@ private fun PocketlessApp(listenOnStart: Boolean) {
 }
 
 @Composable
-private fun AskScreen(
+internal fun AskScreen(
     state: AskUiState,
     onListen: () -> Unit,
     onType: () -> Unit,
@@ -157,7 +157,7 @@ private fun AskScreen(
                             text = state.answer,
                             style = MaterialTheme.typography.bodyLarge,
                             textAlign = TextAlign.Start,
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = RoundInset),
                         )
                     }
                     item { Wide { Button(onClick = onListen, modifier = it) { Text("Follow up") } } }
@@ -171,6 +171,7 @@ private fun AskScreen(
                             color = MaterialTheme.colorScheme.error,
                             textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(horizontal = RoundInset),
                         )
                     }
                     item { Wide { Button(onClick = onRetry, modifier = it) { Text("Try again") } } }
@@ -188,6 +189,7 @@ private fun Title(text: String) =
 @Composable
 private fun Caption(text: String) = Text(
     text = text,
+    modifier = Modifier.padding(horizontal = RoundInset),
     style = MaterialTheme.typography.bodySmall,
     color = MaterialTheme.colorScheme.onSurfaceVariant,
     textAlign = TextAlign.Center,
@@ -195,6 +197,10 @@ private fun Caption(text: String) = Text(
 )
 
 @Composable
-private fun Wide(content: @Composable (Modifier) -> Unit) = content(remember { Modifier.fillMaxWidth() })
+private fun Wide(content: @Composable (Modifier) -> Unit) =
+    content(remember { Modifier.fillMaxWidth().padding(horizontal = 8.dp) })
 
 private const val REMOTE_INPUT_KEY = "question"
+
+/** Keeps text inside the visible circle on round watches (~10% of a 225dp screen). */
+private val RoundInset = 20.dp

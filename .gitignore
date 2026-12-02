@@ -22,3 +22,7 @@ signing.properties
 # OS cruft
 .DS_Store
 Thumbs.db
+
+# Roborazzi output (curated copies live in docs/screenshots)
+/phone/screenshots/
+/wear/screenshots/
